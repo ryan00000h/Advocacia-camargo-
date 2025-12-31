@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advocacia Digital - Sistema de Casos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a2a3a; /* Azul Marinho Profissional */
+            --accent: #c5a059;  /* Dourado Jurídico */
+            --bg: #f4f7f6;
+            --text: #333;
+            --white: #ffffff;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        body { background-color: var(--bg); color: var(--text); line-height: 1.6; }
+
+        /* HEADER */
+        header {
+            background-color: var(--primary);
+            color: var(--white);
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid var(--accent);
+        }
+
+        header h1 { font-family: 'Playfair Display', serif; font-size: 1.5rem; }
+        .btn-logout { background: transparent; border: 1px solid var(--accent); color: var(--accent); padding: 5px 15px; cursor: pointer; display: none; }
+
+        /* SEÇÕES */
+        .container { max-width: 1000px; margin: 2rem auto; padding: 0 20px; }
+        .card { background: var(--white); padding: 2rem; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); margin-bottom: 2rem; }
+        .hidden { display: none; }
+
+        h2 { margin-bottom: 1.5rem; color: var(--primary); border-left: 4px solid var(--accent); padding-left: 10px; }
+
+        /* FORMULÁRIOS */
+        .form-group { margin-bottom: 1rem; }
+        label { display: block; font-weight: 600; margin-bottom: 5px; }
+        input, textarea, select { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 5px; font-size: 1rem; }
+        button { 
+            width: 100%; padding: 12px; background: var(--primary); color: white; 
+            border: none; border-radius: 5px; cursor: pointer; font-weight: 600; 
+            transition: 0.3s; margin-top: 10px;
+        }
+        button:hover { background: #2c4158; }
+        .btn-secondary { background: var(--accent); margin-top: 5px; }
+
+        /* ÁREA ADMIN - TABELAS */
+        .table-responsive { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; background: white; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; font-size: 0.9rem; }
+        th { background: var(--primary); color: white; }
+
+        .tag { padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; text-transform: uppercase; }
+        .tag-admin { background: #e74c3c; color: white; }
+        .tag-user { background: #2ecc71; color: white; }
+
+        /* RESPONSIVIDADE */
+        @media (max-width: 600px) {
+            header { flex-direction: column; text-align: center; gap: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>JURÍDICO PRO</h1>
+    <div id="user-info"></div>
+    <button id="btnLogout" class="btn-logout" onclick="logout()">Sair</button>
+</header>
+
+<div class="container">
+
+    <div id="section-login" class="card">
+        <h2>Acesso ao Sistema</h2>
+        <div class="form-group">
+            <label>E-mail</label>
+            <input type="email" id="loginEmail" placeholder="seu@email.com">
+        </div>
+        <div class="form-group">
+            <label>Senha</label>
+            <input type="password" id="loginSenha" placeholder="••••••••">
+        </div>
+        <button onclick="login()">Entrar</button>
+        <button class="btn-secondary" onclick="showSection('section-register')">Criar Nova Conta</button>
+    </div>
+
+    <div id="section-register" class="card hidden">
+        <h2>Cadastro de Cliente</h2>
+        <div class="form-group">
+            <label>Nome Completo</label>
+            <input type="text" id="regNome">
+        </div>
+        <div class="form-group">
+            <label>E-mail</label>
+            <input type="email" id="regEmail">
+        </div>
+        <div class="form-group">
+            <label>Telefone</label>
+            <input type="tel" id="regTelefone" placeholder="(00) 00000-0000">
+        </div>
+        <div class="form-group">
+            <label>Senha</label>
+            <input type="password" id="regSenha">
+        </div>
+        <button onclick="registrar()">Finalizar Cadastro</button>
+        <button class="btn-secondary" onclick="showSection('section-login')">Voltar ao Login</button>
+    </div>
+
+    <div id="section-client" class="card hidden">
+        <h2>Enviar Novo Caso</h2>
+        <p>Preencha os detalhes para análise jurídica.</p>
+        <div class="form-group">
+            <label>Descrição Detalhada do Caso</label>
+            <textarea id="casoDescricao" rows="6" placeholder="Explique o que aconteceu e por que você está processando ou sendo processado..."></textarea>
+        </div>
+        <div class="form-group">
+            <label>Especialidade Desejada</label>
+            <select id="casoAdvogado">
+                <option value="Direito Civil">Direito Civil</option>
+                <option value="Direito do Trabalho">Direito do Trabalho</option>
+                <option value="Direito Penal">Direito Penal</option>
+                <option value="Direito de Família">Direito de Família</option>
+            </select>
+        </div>
+        <button onclick="enviarCaso()">Enviar Caso para o Escritório</button>
+    </div>
+
+    <div id="section-admin" class="hidden">
+        <div class="card">
+            <h2>Painel de Controle (ADMIN)</h2>
+            <h3>Usuários Cadastrados</h3>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th>Email</th>
+                            <th>Telefone</th>
+                            <th>Tipo</th>
+                        </tr>
+                    </thead>
+                    <tbody id="listaUsuarios"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Casos Recebidos</h3>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Cliente</th>
+                            <th>Descrição do Caso</th>
+                            <th>Especialidade</th>
+                            <th>Data</th>
+                        </tr>
+                    </thead>
+                    <tbody id="listaCasos"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, collection, addDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    // --- CONFIGURAÇÃO FIREBASE ---
+    const firebaseConfig = {
+        apiKey: "COLE_AQUI",
+        authDomain: "COLE_AQUI",
+        projectId: "COLE_AQUI",
+        storageBucket: "COLE_AQUI",
+        messagingSenderId: "COLE_AQUI",
+        appId: "COLE_AQUI"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // Variáveis de Controle
+    let currentUserData = null;
+
+    // --- FUNÇÕES DE NAVEGAÇÃO ---
+    window.showSection = (id) => {
+        document.querySelectorAll('.container > div').forEach(div => div.classList.add('hidden'));
+        document.getElementById(id).classList.remove('hidden');
+    };
+
+    // --- AUTENTICAÇÃO ---
+    window.registrar = async () => {
+        const nome = document.getElementById('regNome').value;
+        const email = document.getElementById('regEmail').value;
+        const tel = document.getElementById('regTelefone').value;
+        const senha = document.getElementById('regSenha').value;
+
+        if(!nome || !email || !senha) return alert("Preencha os campos obrigatórios!");
+
+        try {
+            const userCredential = await createUserWithEmailAndPassword(auth, email, senha);
+            const user = userCredential.user;
+            
+            // Regra da Senha Admin
+            const isAdmin = (senha === "2310");
+
+            await setDoc(doc(db, "usuarios", user.uid), {
+                nome, email, tel, isAdmin, uid: user.uid
+            });
+
+            alert("Conta criada com sucesso!");
+        } catch (error) {
+            alert("Erro: " + error.message);
+        }
+    };
+
+    window.login = async () => {
+        const email = document.getElementById('loginEmail').value;
+        const senha = document.getElementById('loginSenha').value;
+
+        try {
+            await signInWithEmailAndPassword(auth, email, senha);
+        } catch (error) {
+            alert("Login falhou: " + error.message);
+        }
+    };
+
+    window.logout = () => signOut(auth);
+
+    // --- PERSISTÊNCIA E REAL-TIME ---
+    onAuthStateChanged(auth, async (user) => {
+        if (user) {
+            const docRef = doc(db, "usuarios", user.uid);
+            const docSnap = await getDoc(docRef);
+            currentUserData = docSnap.data();
+
+            document.getElementById('btnLogout').style.display = 'block';
+            document.getElementById('user-info').innerText = `Olá, ${currentUserData.nome}`;
+
+            if (currentUserData.isAdmin) {
+                showSection('section-admin');
+                ativarMonitoramentoAdmin();
+            } else {
+                showSection('section-client');
+            }
+        } else {
+            document.getElementById('btnLogout').style.display = 'none';
+            document.getElementById('user-info').innerText = '';
+            showSection('section-login');
+        }
+    });
+
+    // --- CLIENTE: ENVIAR CASO ---
+    window.enviarCaso = async () => {
+        const desc = document.getElementById('casoDescricao').value;
+        const adv = document.getElementById('casoAdvogado').value;
+
+        if(!desc) return alert("Descreva seu caso!");
+
+        try {
+            await addDoc(collection(db, "casos"), {
+                clienteNome: currentUserData.nome,
+                clienteUid: auth.currentUser.uid,
+                descricao: desc,
+                especialidade: adv,
+                data: new Date().toLocaleString('pt-BR')
+            });
+            alert("Caso enviado com sucesso! Um advogado entrará em contato.");
+            document.getElementById('casoDescricao').value = "";
+        } catch (e) {
+            alert("Erro ao enviar: " + e.message);
+        }
+    };
+
+    // --- ADMIN: MONITORAMENTO EM TEMPO REAL ---
+    function ativarMonitoramentoAdmin() {
+        // Escutar Usuários
+        onSnapshot(collection(db, "usuarios"), (snapshot) => {
+            const lista = document.getElementById('listaUsuarios');
+            lista.innerHTML = "";
+            snapshot.forEach(doc => {
+                const u = doc.data();
+                lista.innerHTML += `
+                    <tr>
+                        <td>${u.nome}</td>
+                        <td>${u.email}</td>
+                        <td>${u.tel || '-'}</td>
+                        <td><span class="tag ${u.isAdmin ? 'tag-admin' : 'tag-user'}">${u.isAdmin ? 'Admin' : 'Cliente'}</span></td>
+                    </tr>
+                `;
+            });
+        });
+
+        // Escutar Casos
+        onSnapshot(query(collection(db, "casos"), orderBy("data", "desc")), (snapshot) => {
+            const lista = document.getElementById('listaCasos');
+            lista.innerHTML = "";
+            snapshot.forEach(doc => {
+                const c = doc.data();
+                lista.innerHTML += `
+                    <tr>
+                        <td><b>${c.clienteNome}</b></td>
+                        <td>${c.descricao}</td>
+                        <td>${c.especialidade}</td>
+                        <td>${c.data}</td>
+                    </tr>
+                `;
+            });
+        });
+    }
+</script>
+</body>
+</html>
